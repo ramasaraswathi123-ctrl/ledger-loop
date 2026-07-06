@@ -1,0 +1,14 @@
+{
+  "_schema": "array of locked assumptions. Only written at Gate 1 (facts) or Gate 2 (analysis assumptions) with an explicit human rationale.",
+  "_fields": {
+    "assumption_id": "string, unique",
+    "name": "e.g. wacc, terminal_growth, exit_multiple, synergies",
+    "value": "number or string",
+    "locked_by": "human identifier",
+    "locked_at": "ISO timestamp",
+    "rationale": "required one-line justification",
+    "gate": "1 | 2",
+    "superseded_by": "assumption_id or null"
+  },
+  "assumptions": []
+}

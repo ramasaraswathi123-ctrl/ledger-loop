@@ -1,0 +1,42 @@
+{
+  "revenue_base": 416161000000.0,
+  "revenues_forecast": [
+    441130660000.0,
+    465392846300.0,
+    488662488615.0,
+    510652300603.0,
+    531078392627.0
+  ],
+  "fcffs_forecast": [
+    117002832828.0,
+    123458796684.0,
+    129653793051.0,
+    135511483380.0,
+    140956375840.0
+  ],
+  "pv_fcffs": [
+    107350912303.0,
+    103929961199.0,
+    100141320721.0,
+    96031464101.0,
+    91649803584.0
+  ],
+  "terminal_value": 2423386197883.0,
+  "pv_terminal_value": 1575685155931.0,
+  "enterprise_value": 2074788617840.0,
+  "net_debt": -41742000000.0,
+  "equity_value": 2116530617840.0,
+  "shares_outstanding": 15004697000,
+  "per_share_value": 141.06,
+  "wacc": 0.08991,
+  "terminal_growth": 0.03,
+  "wacc_source": "model_state/wacc_output.json (wacc_primary, Gate-1-confirmed CAPM derivation)",
+  "net_debt_source": "computed in this script from source_registry.json verified facts: aapl_total_debt_fy25_20260701 - aapl_cash_fy25 - aapl_marketable_sec_current_fy25 - aapl_marketable_sec_noncurrent_fy25",
+  "net_debt_note": "Negative net debt = net cash position. Not clamped to zero; Apple genuinely holds more liquid assets (cash + marketable securities) than total debt.",
+  "assumptions_json_status": "assumptions.json NOT modified by this script. wacc and net_debt remain 0.09 / $54.744B as previously PROPOSED there pending Gate 2 re-lock by a human. This dcf_output.json reflects a PROPOSED new base case using the corrected inputs; it does not itself constitute a lock.",
+  "prior_per_share_value": 134.42,
+  "review_log_flags_addressed": [
+    "critic_3_wacc_not_derived",
+    "critic_4_net_debt_approximation"
+  ]
+}

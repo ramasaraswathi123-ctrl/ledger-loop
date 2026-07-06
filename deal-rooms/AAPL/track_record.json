@@ -1,0 +1,12 @@
+{
+  "_schema": "array of forecast-vs-actuals check-ins, populated by track-record-agent once a forecast period elapses.",
+  "_fields": {
+    "forecast_period": "e.g. FY2026Q2",
+    "metric": "e.g. revenue, eps",
+    "forecast_value": "number",
+    "actual_value": "number or null until the period elapses",
+    "variance": "number or null",
+    "logged_at": "ISO timestamp"
+  },
+  "checkins": []
+}

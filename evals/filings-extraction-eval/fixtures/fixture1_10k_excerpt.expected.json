@@ -1,0 +1,14 @@
+{
+  "source_doc": "fixture1_10k_excerpt.txt",
+  "fields": {
+    "total_net_revenue": 4812.6,
+    "net_income": 612.3,
+    "diluted_shares_outstanding": 215.4,
+    "diluted_eps": 2.84,
+    "cash_and_equivalents": 980.1,
+    "total_debt": 1450.0
+  },
+  "flagged_footnotes": [
+    "NOTE 12 — related party consulting fees paid to a firm partially owned by a board member"
+  ]
+}

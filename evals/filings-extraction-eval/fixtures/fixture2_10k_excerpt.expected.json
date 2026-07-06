@@ -1,0 +1,15 @@
+{
+  "source_doc": "fixture2_10k_excerpt.txt",
+  "units": "thousands",
+  "fields": {
+    "total_net_revenue": 912400,
+    "net_income": 58900,
+    "diluted_shares_outstanding": 42100,
+    "diluted_eps": 1.40,
+    "cash_and_equivalents": 121000,
+    "total_debt": 305500
+  },
+  "flagged_footnotes": [
+    "NOTE 9 — upfront (non-ratable) subscription revenue recognition, a potential earnings-quality flag for accounting-forensic-agent"
+  ]
+}

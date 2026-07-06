@@ -1,0 +1,37 @@
+{
+  "inputs": {
+    "risk_free_rate": 0.0447,
+    "risk_free_rate_source_fact_id": "riskfree_rate_10y_20260702",
+    "beta": 1.09,
+    "beta_convention": "5-year monthly (per Yahoo Finance explicit label; stockanalysis.com matched at 1.09 unlabeled)",
+    "beta_source_fact_id": "aapl_beta_20260702",
+    "equity_risk_premium": 0.0423,
+    "erp_source_fact_id": "erp_us_implied_2026",
+    "erp_note": "single public source (Damodaran implied ERP); no independently-derived second source available, per instructions this is flagged rather than fabricated",
+    "cost_of_debt_pretax_primary": 0.0563,
+    "cost_of_debt_pretax_primary_source_fact_id": "aapl_cost_of_debt_proxy_20260702_a",
+    "cost_of_debt_pretax_disputed_alt": 0.0522,
+    "cost_of_debt_pretax_disputed_alt_source_fact_id": "aapl_cost_of_debt_proxy_20260702_b",
+    "cost_of_debt_dispute_note": "Two independent reads of the same AAPL 2052 bond (3.95% coupon) disagree by ~41bps (5.63% vs 5.22%), exceeding the ~1% tolerance in CLAUDE.md Data Access policy. Both carried through; not averaged or silently picked.",
+    "tax_rate": 0.16,
+    "tax_rate_source": "assumptions.json assumption_id=tax_rate (locked, Gate 2)",
+    "market_cap_equity": 4330000000000,
+    "market_cap_source_fact_id": "aapl_market_cap_20260701",
+    "total_debt": 90678000000,
+    "total_debt_source_fact_id": "aapl_total_debt_fy25_20260701"
+  },
+  "derived": {
+    "cost_of_equity_capm": 0.09081,
+    "after_tax_cost_of_debt_primary": 0.04729,
+    "after_tax_cost_of_debt_disputed_alt": 0.04385,
+    "weight_equity": 0.97949,
+    "weight_debt": 0.02051,
+    "total_capital": 4420678000000
+  },
+  "wacc_primary": 0.08991,
+  "wacc_disputed_alt": 0.08984,
+  "wacc_primary_pct": 8.991,
+  "wacc_disputed_alt_pct": 8.984,
+  "prior_unsourced_wacc_assumption": 0.09,
+  "status": "PROPOSED \u2014 not locked. Requires human Gate 2 re-lock in assumptions.json (this script does not write assumptions.json). Resolves review_log.json flag critic_3_wacc_not_derived pending human resolution of the cost-of-debt dispute and single-sourced ERP flag."
+}

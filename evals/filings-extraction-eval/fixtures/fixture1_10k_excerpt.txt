@@ -1,0 +1,23 @@
+SYNTHETIC FIXTURE — NOT A REAL FILING. Modeled on typical 10-K MD&A / financial statement
+wording for harness-testing purposes only. Replace with a real EDGAR excerpt + hand-verified
+expected.json before relying on filings-agent for a real engagement (see fixtures/README.md).
+
+ITEM 8. FINANCIAL STATEMENTS
+
+CONSOLIDATED STATEMENTS OF OPERATIONS
+(in millions, except per share data)
+
+                                            Fiscal Year Ended December 31, 2025
+Total net revenue                                          $4,812.6
+Net income attributable to common stockholders              $  612.3
+Diluted weighted-average shares outstanding                    215.4
+Diluted earnings per share                                  $   2.84
+
+CONSOLIDATED BALANCE SHEETS
+                                            As of December 31, 2025
+Cash and cash equivalents                                   $  980.1
+Total debt (current + long-term)                            $1,450.0
+
+NOTE 12 — RELATED PARTY TRANSACTIONS
+During fiscal 2025, the Company paid consulting fees of $2.1 million to a firm
+partially owned by a member of the Board of Directors.

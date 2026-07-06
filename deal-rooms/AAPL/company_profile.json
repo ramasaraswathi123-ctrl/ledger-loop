@@ -1,0 +1,17 @@
+{
+  "ticker": "AAPL",
+  "legal_name": "Apple Inc.",
+  "sector": "Technology Hardware",
+  "sic_code": "3571",
+  "fiscal_year_end": "last Saturday of September",
+  "reporting_currency": "USD",
+  "identifiers": {
+    "cik": "0000320193",
+    "isin": "US0378331005"
+  },
+  "module_ibpe_active": false,
+  "engagement_budget_tier": "standard",
+  "created_at": "2026-07-01",
+  "request_type": "equity_research_full_engagement",
+  "output_needed": ["model", "memo", "deck"]
+}

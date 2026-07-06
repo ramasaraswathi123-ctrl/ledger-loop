@@ -1,0 +1,11 @@
+{
+  "_schema": "array of artifact records, used to compute exactly what goes stale when an assumption or fact changes.",
+  "_fields": {
+    "artifact_path": "path within the deal room",
+    "depends_on": "array of assumption_ids and/or fact_ids",
+    "built_by_agent": "agent name",
+    "built_at": "ISO timestamp",
+    "status": "current | stale"
+  },
+  "artifacts": []
+}

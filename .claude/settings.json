@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m pip install --quiet pandas numpy scipy openpyxl python-docx python-pptx)",
+      "Bash(curl -s -A \"FinancialAnalystOS research@example.com\" \"https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/Revenues.json\" -o /tmp/rev.json -w \"%{http_code}\\\\n\")",
+      "Read(//tmp/**)",
+      "Bash(curl -s -A \"FinancialAnalystOS research@example.com\" \"https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json\" -o /tmp/rev2.json -w \"%{http_code}\\\\n\")",
+      "Bash(python -c ' *)",
+      "Bash(curl -s -A 'FinancialAnalystOS research@example.com' https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json -o 'C:\\\\Users\\\\Lenovo\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-Lenovo-OneDrive-Desktop-Financial-analyst-prototype\\\\238a0f10-4879-4ba1-a5aa-1f0c22a6298b\\\\scratchpad/rev2.json' -w '%{http_code}\\\\n')",
+      "WebFetch(domain:data.sec.gov)",
+      "WebFetch(domain:home.treasury.gov)",
+      "WebFetch(domain:www.cnbc.com)",
+      "WebFetch(domain:stockanalysis.com)",
+      "WebFetch(domain:finance.yahoo.com)",
+      "WebFetch(domain:www.sec.gov)",
+      "Bash(curl -s -A \"FinancialAnalystOS research@example.com\" \"https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/MarketableSecuritiesCurrent.json\")",
+      "Bash(curl -s -A \"FinancialAnalystOS research@example.com\" \"https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/MarketableSecuritiesCurrent.json\" -o /tmp/msc.json)",
+      "Bash(python3 -c ' *)",
+      "Bash(curl -s -A \"FinancialAnalystOS research@example.com\" \"https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/MarketableSecuritiesNoncurrent.json\" -o /tmp/msn.json)",
+      "WebSearch",
+      "WebFetch(domain:www.marketwatch.com)",
+      "Bash(curl -s -A 'FinancialAnalystOS research@example.com' https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/MarketableSecuritiesCurrent.json -o 'C:\\\\Users\\\\Lenovo\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-Lenovo-OneDrive-Desktop-Financial-analyst-prototype\\\\584f5c68-d085-484f-aca0-b35b7f347c20\\\\scratchpad/msc.json')",
+      "Bash(curl -s -A 'FinancialAnalystOS research@example.com' https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/MarketableSecuritiesNoncurrent.json -o 'C:\\\\Users\\\\Lenovo\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-Lenovo-OneDrive-Desktop-Financial-analyst-prototype\\\\584f5c68-d085-484f-aca0-b35b7f347c20\\\\scratchpad/msn.json')",
+      "Bash(python3 extract.py)",
+      "WebFetch(domain:ycharts.com)",
+      "WebFetch(domain:www.wsj.com)",
+      "WebFetch(domain:pages.stern.nyu.edu)",
+      "WebFetch(domain:www.tradingview.com)",
+      "WebFetch(domain:www.bondsupermart.com)",
+      "WebFetch(domain:cbonds.com)",
+      "WebFetch(domain:www.investing.com)",
+      "Bash(python wacc_calc.py)",
+      "WebFetch(domain:public.com)",
+      "WebFetch(domain:www.google.com)",
+      "Bash(gh auth *)",
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ]
+  }
+}

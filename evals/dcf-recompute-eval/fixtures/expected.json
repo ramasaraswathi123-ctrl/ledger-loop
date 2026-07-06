@@ -1,0 +1,7 @@
+{
+  "_note": "Hand-derivable via a standard unlevered FCFF DCF: FCFF = EBIT*(1-tax) + D&A - Capex - dNWC, discounted at WACC, Gordon Growth terminal value. Computed independently in the eval's reference implementation and cross-checked by hand.",
+  "enterprise_value": 2588.4082,
+  "equity_value": 2088.4082,
+  "per_share_value": 20.8841,
+  "tolerance_pct": 1.0
+}

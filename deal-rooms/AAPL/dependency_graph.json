@@ -1,0 +1,422 @@
+{
+  "_schema": "array of artifact records, used to compute exactly what goes stale when an assumption or fact changes.",
+  "_fields": {
+    "artifact_path": "path within the deal room",
+    "depends_on": "array of assumption_ids and/or fact_ids",
+    "built_by_agent": "agent name",
+    "built_at": "ISO timestamp",
+    "status": "current | stale"
+  },
+  "artifacts": [
+    {
+      "artifact_path": "model_state/dcf_calc.py",
+      "depends_on": [
+        "revenue_growth_y1_5",
+        "operating_margin",
+        "tax_rate",
+        "da_pct_revenue",
+        "capex_pct_revenue",
+        "nwc_pct_of_revenue_increase",
+        "terminal_growth",
+        "aapl_revenue_fy25",
+        "aapl_diluted_shares_fy25",
+        "aapl_cash_fy25",
+        "aapl_marketable_sec_current_fy25",
+        "aapl_marketable_sec_noncurrent_fy25",
+        "aapl_lt_debt_noncurrent_fy25",
+        "aapl_lt_debt_current_fy25",
+        "aapl_total_debt_fy25_20260701",
+        "model_state/wacc_output.json (wacc_primary)"
+      ],
+      "built_by_agent": "dcf-subagent",
+      "built_at": "2026-07-02T00:00:00Z",
+      "status": "current",
+      "remediation_note": "2026-07-02 remediation pass resolving review_log.json flags critic_3_wacc_not_derived and critic_4_net_debt_approximation. WACC now sourced from model_state/wacc_output.json (derived CAPM build, 8.991%, Gate-1-confirmed) instead of the unsourced 0.09 assumptions.json placeholder. Net debt now computed in-script from cash + marketable securities (current+noncurrent) less total debt, instead of the old cash-only approximation in assumptions.json (which is unchanged pending Gate 2 re-lock, per deal-room-io rules: WACC/net_debt are Gate-2 human-locked-only fields and this script does not write assumptions.json). No longer depends on the stale wacc/net_debt assumption_ids in assumptions.json \u00e2\u20ac\u201d depends directly on the underlying source facts + wacc_output.json instead, so Gate 2 re-lock of wacc/net_debt to these same values would make this artifact's dependency set and assumptions.json converge."
+    },
+    {
+      "artifact_path": "model_state/sensitivity_calc.py",
+      "depends_on": [
+        "revenue_growth_y1_5",
+        "operating_margin",
+        "tax_rate",
+        "da_pct_revenue",
+        "capex_pct_revenue",
+        "nwc_pct_of_revenue_increase",
+        "terminal_growth",
+        "aapl_revenue_fy25",
+        "aapl_diluted_shares_fy25",
+        "aapl_cash_fy25",
+        "aapl_marketable_sec_current_fy25",
+        "aapl_marketable_sec_noncurrent_fy25",
+        "aapl_lt_debt_noncurrent_fy25",
+        "aapl_lt_debt_current_fy25",
+        "aapl_total_debt_fy25_20260701",
+        "model_state/wacc_output.json (wacc_primary)",
+        "model_state/dcf_calc.py"
+      ],
+      "built_by_agent": "dcf-subagent",
+      "built_at": "2026-07-02T00:00:00Z",
+      "status": "current",
+      "remediation_note": "Grid re-centered on derived WACC (8.991%) and now imports dcf_calc.compute_dcf directly (no duplicated math) with corrected net debt via dcf_calc.compute_net_debt()."
+    },
+    {
+      "artifact_path": "model_state/reverse_dcf_calc.py",
+      "depends_on": [
+        "revenue_growth_y1_5",
+        "operating_margin",
+        "tax_rate",
+        "da_pct_revenue",
+        "capex_pct_revenue",
+        "nwc_pct_of_revenue_increase",
+        "terminal_growth",
+        "aapl_revenue_fy25",
+        "aapl_diluted_shares_fy25",
+        "aapl_cash_fy25",
+        "aapl_marketable_sec_current_fy25",
+        "aapl_marketable_sec_noncurrent_fy25",
+        "aapl_lt_debt_noncurrent_fy25",
+        "aapl_lt_debt_current_fy25",
+        "aapl_total_debt_fy25_20260701",
+        "aapl_share_price_20260701",
+        "model_state/wacc_output.json (wacc_primary)",
+        "model_state/dcf_calc.py"
+      ],
+      "built_by_agent": "dcf-subagent",
+      "built_at": "2026-07-02T00:00:00Z",
+      "status": "current",
+      "remediation_note": "New artifact, added 2026-07-02, quantifying the previously-qualitative bull-case narrative flagged by the user. Diagnostic/what-if only: solves via scipy.optimize.brentq for implied revenue growth, implied operating margin, and implied WACC that would each independently justify the $295.07 market price, holding the other Gate-1/Gate-2-consistent inputs fixed. Does not write assumptions.json and is not itself a locked assumption or a recommendation."
+    },
+    {
+      "artifact_path": "model_state/sensitivity_sheet.py",
+      "depends_on": [
+        "model_state/dcf_calc.py",
+        "model_state/sensitivity_output.json"
+      ],
+      "built_by_agent": "excel-build-agent",
+      "built_at": "2026-07-02T17:00:07Z",
+      "status": "current",
+      "remediation_note": "New shared module, added 2026-07-02 remediation pass 2, resolving review_log.json flag error_check_2_workbook_formulas_v2 (medium, raised by error-check-agent): the Sensitivity sheet (WACC x terminal-growth per-share grid) in both model_state/dcf.xlsx and model_state/master_model.xlsx was 100% hardcoded literal values pasted from sensitivity_output.json, so editing DCF!B3 (WACC) or DCF!B4 (terminal growth) did not recompute it -- a direct xlsx-build skill violation. build_sensitivity_sheet() replaces that literal paste with a fully live-formula grid: the WACC row headers (Sensitivity!A5:A9) and terminal-growth column headers (Sensitivity!B4:F4) are formulas off DCF!$B$3 / DCF!$B$4 (fixed deltas added), and each of the 25 grid cells (Sensitivity!B5:F9) is a SUMPRODUCT-based formula re-deriving PV(FCFF)+PV(terminal value)-net debt, divided by shares, directly from DCF!$B$5 (net debt), DCF!$B$6 (shares), and DCF!$B$9:$F$9 (FCFF) -- the same cells the DCF sheet's own B9-B17 chain uses -- with only WACC and terminal growth varying per cell, mirroring dcf_calc.compute_dcf's wacc_override / terminal_growth_override semantics exactly. Independently re-verified via Python (openpyxl cell walk + manual formula-chain recompute, not trusted from the workbook's own output): all 25 grid cells in both dcf.xlsx and master_model.xlsx are formula cells (0 literal cells), and each cell's recomputed value matches sensitivity_output.json's grid to the penny. Used by both model_state/build_workbook.py (dcf.xlsx) and model_state/build_master_workbook.py (master_model.xlsx, via copy_sheet) so the two workbooks cannot drift on how the grid is built."
+    },
+    {
+      "artifact_path": "model_state/dcf.xlsx",
+      "depends_on": [
+        "revenue_growth_y1_5",
+        "operating_margin",
+        "tax_rate",
+        "da_pct_revenue",
+        "capex_pct_revenue",
+        "nwc_pct_of_revenue_increase",
+        "terminal_growth",
+        "aapl_revenue_fy25",
+        "aapl_diluted_shares_fy25",
+        "aapl_cash_fy25",
+        "aapl_marketable_sec_current_fy25",
+        "aapl_marketable_sec_noncurrent_fy25",
+        "aapl_lt_debt_noncurrent_fy25",
+        "aapl_lt_debt_current_fy25",
+        "aapl_total_debt_fy25_20260701",
+        "model_state/wacc_output.json (wacc_primary)",
+        "model_state/dcf_output.json",
+        "model_state/sensitivity_output.json",
+        "model_state/sensitivity_sheet.py"
+      ],
+      "built_by_agent": "dcf-subagent",
+      "built_at": "2026-07-02T17:00:07Z",
+      "status": "current",
+      "remediation_note": "Rebuilt via model_state/build_workbook.py. Remediation pass 2 (2026-07-02, this pass): resolves review_log.json flag error_check_2_workbook_formulas_v2 (medium). The Sensitivity sheet is now built by model_state/sensitivity_sheet.build_sensitivity_sheet() as 100% live formulas (WACC/terminal-growth headers off DCF!B3/B4; 25 grid cells re-deriving the DCF chain per (WACC, terminal growth) pair from DCF!B5/B6/B9:F9) instead of the prior hardcoded literal-value paste from sensitivity_output.json. Editing DCF!B3 or DCF!B4 now recomputes the entire grid. Prior remediation pass note (unchanged, still applies): DCF sheet uses PROPOSED (Gate-2-pending) WACC/net-debt override cells clearly distinguished (orange fill) from locked Gate-2 assumption cells (yellow fill)."
+    },
+    {
+      "artifact_path": "model_state/master_model.xlsx",
+      "depends_on": [
+        "revenue_growth_y1_5",
+        "operating_margin",
+        "tax_rate",
+        "da_pct_revenue",
+        "capex_pct_revenue",
+        "nwc_pct_of_revenue_increase",
+        "wacc_v2",
+        "terminal_growth",
+        "net_debt_v2",
+        "aapl_revenue_fy25",
+        "aapl_net_income_fy25",
+        "aapl_diluted_eps_fy25",
+        "aapl_diluted_shares_fy25",
+        "model_state/three_statement.xlsx",
+        "model_state/dcf.xlsx",
+        "model_state/dcf_output.json",
+        "model_state/sensitivity_output.json",
+        "model_state/comps.xlsx",
+        "model_state/comps_output.json",
+        "model_state/comps_screen.json",
+        "model_state/sensitivity_sheet.py"
+      ],
+      "built_by_agent": "excel-build-agent",
+      "built_at": "2026-07-02T17:00:07Z",
+      "status": "current",
+      "remediation_note": "Rebuilt in this pass via model_state/build_master_workbook.py, run via Bash. master_model.xlsx now assembles live-formula copies of the current model_state/dcf.xlsx (DCF + Sensitivity sheets: WACC 8.991%/net debt -$41.742B per wacc_v2/net_debt_v2, base case $141.06/share) and the current model_state/comps.xlsx (Comps Screen + Comps Multiples sheets: documented criteria-first MSFT/GOOGL screen from comps_screen.json, P/E mean $182.51 and EV/EBITDA mean $203.87 from comps_output.json, both methods shown, not a single unsourced $184.56 P/E shortcut). Added a new Assumptions tab that pulls live (cross-sheet formulas, not re-typed values) from the 3-Statement/DCF/Comps sheet assumption cells, and a new Checks tab (11 live-formula checks: FCFF tie-out, EV/equity-value/per-share build reconciliation, WACC and net-debt tie to locked wacc_v2/net_debt_v2, comps multiple and implied-price tie-outs, ISERROR scans on key DCF/Comps output cells, and a 5-year FCFF-build balance check on the 3-Statement sheet) plus an overall PASS/FAIL roll-up cell, for error-check-agent to inspect. Resolves both prior stale_reason flags (stale DCF WACC/net-debt and stale single-method Comps shortcut). No values pasted across sheets; every cross-sheet reference in Assumptions/Summary/Checks is a live formula per the xlsx-build skill. REMEDIATION PASS 2 (2026-07-02, this pass, resolves review_log.json flag error_check_2_workbook_formulas_v2, medium, raised by error-check-agent): the Sensitivity sheet copied in from model_state/dcf.xlsx is now 100% live formulas (see model_state/sensitivity_sheet.py) instead of 25 hardcoded literal values pasted from sensitivity_output.json -- editing DCF!B3 (WACC) or DCF!B4 (terminal growth) now recomputes the entire grid. The Checks tab gained 5 new rows (18-22, previously zero Sensitivity-sheet coverage): row 18 ties Sensitivity!D7 (base-case grid cell) to DCF!B17 (DCF sheet's own per-share output) for internal cross-sheet consistency; rows 19-21 spot-check the base case plus two opposite grid corners (B5, F9) against sensitivity_output.json's grid values; row 22 scans those same three cells for error tokens. The overall PASS/FAIL roll-up (moved to B24) now spans B4:B22, covering all 21 individual checks including the new Sensitivity coverage. Independently re-verified (not trusted from the workbook's own formulas): all 25 Sensitivity grid cells in the rebuilt master_model.xlsx are formula cells tying exactly to sensitivity_output.json, and the new Checks rows 18-21 each independently recompute to OK."
+    },
+    {
+      "artifact_path": "model_state/valuation_summary.json",
+      "depends_on": [
+        "model_state/dcf_output.json",
+        "model_state/sensitivity_output.json",
+        "model_state/reverse_dcf_output.json",
+        "model_state/comps_output.json",
+        "model_state/comps_screen.json",
+        "aapl_share_price_20260701"
+      ],
+      "built_by_agent": "valuation-agent",
+      "built_at": "2026-07-02T00:20:00Z",
+      "status": "current",
+      "remediation_note": "New reconciliation artifact, added 2026-07-02: replaces the ad hoc football-field logic previously embedded directly in outputs/build_charts.py (which hardcoded a stale $184.56 single-method comps figure and a since-superseded $134.42 DCF value with no separate saved reconciliation record). Reconciles the current (non-stale) dcf_output.json base case + WACC-only sensitivity sub-range against comps_output.json's two methods (P/E and EV/EBITDA, same MSFT/GOOGL peer set) into two DISTINCT, non-overlapping reported bands (DCF ~$121-169, comps ~$183-204) rather than a single blended point estimate, per instruction not to silently average methods that disagree sharply. Precedent-txn-subagent and sotp-subagent were not invoked for this reconciliation: no relevant M&A precedent set exists for a single-segment mega-cap, and AAPL has no distinct reportable segments requiring SOTP treatment. This artifact is the correct input for chart-viz-agent's next football-field regeneration (see outputs/charts/football_field.png record below, updated to depend on this file)."
+    },
+    {
+      "artifact_path": "outputs/charts/football_field.png",
+      "depends_on": [
+        "model_state/valuation_summary.json"
+      ],
+      "built_by_agent": "chart-viz-agent",
+      "built_at": "2026-07-02T01:00:00Z",
+      "status": "current",
+      "remediation_note": "2026-07-02 regeneration: outputs/build_charts.py rewritten to read model_state/valuation_summary.json directly (the reconciled valuation-agent coordinator output) instead of re-deriving from raw dcf_output.json/sensitivity_output.json/hardcoded comps values. Chart now plots DCF range (21.15-68.95, base 41.06) and the two comps methods (P/E 82.51, EV/EBITDA 03.87) as three distinct, non-blended markers/bands, plus current market price (95.07, fact aapl_share_price_20260701), per valuation_summary.json reconciliation.method_weighting instruction not to silently average DCF and comps. Depends only on valuation_summary.json now (not directly on dcf_output.json/sensitivity_output.json/comps_output.json) since valuation_summary.json is itself the reconciled, single source of truth for this chart and already depends on those upstream files transitively."
+    },
+    {
+      "artifact_path": "outputs/charts/sensitivity_heatmap.png",
+      "depends_on": [
+        "model_state/sensitivity_output.json"
+      ],
+      "built_by_agent": "chart-viz-agent",
+      "built_at": "2026-07-02T01:00:00Z",
+      "status": "current",
+      "remediation_note": "2026-07-02 regeneration: outputs/build_charts.py rewritten to read model_state/sensitivity_output.json directly. Grid re-centered on the derived WACC (8.991%, from wacc_output.json) with terminal growth 2.0%-4.0%; full grid range now 7.61-70.90 (previously centered on the stale pre-remediation WACC assumption). Center cell (WACC 8.991% / terminal growth 3.0%, 41.06) is highlighted to match the DCF base case reported in valuation_summary.json."
+    },
+    {
+      "artifact_path": "model_state/comps_screen.py",
+      "depends_on": [
+        "comps_AAPL_revenue_growth_20260702",
+        "comps_AAPL_gross_margin_20260702",
+        "comps_MSFT_market_cap_20260702",
+        "comps_MSFT_revenue_ttm_20260702",
+        "comps_MSFT_revenue_growth_20260702",
+        "comps_MSFT_gross_margin_20260702",
+        "comps_MSFT_operating_margin_20260702",
+        "comps_MSFT_pe_20260702",
+        "comps_MSFT_ev_ebitda_20260702",
+        "comps_GOOGL_market_cap_20260702",
+        "comps_GOOGL_revenue_ttm_20260702",
+        "comps_GOOGL_revenue_growth_20260702",
+        "comps_GOOGL_gross_margin_20260702",
+        "comps_GOOGL_operating_margin_20260702",
+        "comps_GOOGL_pe_20260702",
+        "comps_GOOGL_ev_ebitda_20260702",
+        "comps_META_market_cap_20260702",
+        "comps_META_revenue_ttm_20260702",
+        "comps_META_revenue_growth_20260702",
+        "comps_META_gross_margin_20260702",
+        "comps_META_operating_margin_20260702",
+        "comps_META_pe_20260702",
+        "comps_AMZN_market_cap_20260702",
+        "comps_AMZN_revenue_ttm_20260702",
+        "comps_AMZN_gross_margin_20260702",
+        "comps_AMZN_operating_margin_20260702",
+        "comps_AMZN_pe_20260702",
+        "comps_SAMSUNG_market_cap_20260702",
+        "comps_DELL_market_cap_20260702",
+        "comps_SONY_market_cap_20260702",
+        "comps_HPQ_market_cap_20260702",
+        "aapl_market_cap_20260701",
+        "aapl_revenue_fy25",
+        "aapl_operating_income_fy25"
+      ],
+      "built_by_agent": "comps-subagent",
+      "built_at": "2026-07-02T00:10:00Z",
+      "status": "current",
+      "correction_history": [
+        {
+          "timestamp": "2026-07-02T00:10:00Z",
+          "note": "Re-run after citation-verifier disputed comps_MSFT_market_cap_20260702 ($3.53T -> corrected $2.87T) and comps_GOOGL_ev_ebitda_20260702 (24.56x -> corrected 26.59x). MSFT market cap correction only affects comps_screen.json's size-band documentation (MSFT still passes the screen; final peer set unchanged). GOOGL EV/EBITDA correction changed comps_output.json's EV/EBITDA-method implied AAPL share price."
+        }
+      ]
+    },
+    {
+      "artifact_path": "model_state/comps_screen.json",
+      "depends_on": [
+        "model_state/comps_screen.py",
+        "comps_AAPL_revenue_growth_20260702",
+        "comps_AAPL_gross_margin_20260702",
+        "comps_MSFT_market_cap_20260702",
+        "comps_MSFT_revenue_ttm_20260702",
+        "comps_MSFT_revenue_growth_20260702",
+        "comps_MSFT_gross_margin_20260702",
+        "comps_MSFT_operating_margin_20260702",
+        "comps_MSFT_pe_20260702",
+        "comps_MSFT_ev_ebitda_20260702",
+        "comps_GOOGL_market_cap_20260702",
+        "comps_GOOGL_revenue_ttm_20260702",
+        "comps_GOOGL_revenue_growth_20260702",
+        "comps_GOOGL_gross_margin_20260702",
+        "comps_GOOGL_operating_margin_20260702",
+        "comps_GOOGL_pe_20260702",
+        "comps_GOOGL_ev_ebitda_20260702",
+        "comps_META_market_cap_20260702",
+        "comps_META_revenue_ttm_20260702",
+        "comps_META_revenue_growth_20260702",
+        "comps_META_gross_margin_20260702",
+        "comps_META_operating_margin_20260702",
+        "comps_META_pe_20260702",
+        "comps_AMZN_market_cap_20260702",
+        "comps_AMZN_revenue_ttm_20260702",
+        "comps_AMZN_gross_margin_20260702",
+        "comps_AMZN_operating_margin_20260702",
+        "comps_AMZN_pe_20260702",
+        "comps_SAMSUNG_market_cap_20260702",
+        "comps_DELL_market_cap_20260702",
+        "comps_SONY_market_cap_20260702",
+        "comps_HPQ_market_cap_20260702",
+        "aapl_market_cap_20260701",
+        "aapl_revenue_fy25",
+        "aapl_operating_income_fy25"
+      ],
+      "built_by_agent": "comps-subagent",
+      "built_at": "2026-07-02T00:10:00Z",
+      "status": "current",
+      "correction_history": [
+        {
+          "timestamp": "2026-07-02T00:10:00Z",
+          "note": "Re-run after citation-verifier disputed comps_MSFT_market_cap_20260702 ($3.53T -> corrected $2.87T) and comps_GOOGL_ev_ebitda_20260702 (24.56x -> corrected 26.59x). MSFT market cap correction only affects comps_screen.json's size-band documentation (MSFT still passes the screen; final peer set unchanged). GOOGL EV/EBITDA correction changed comps_output.json's EV/EBITDA-method implied AAPL share price."
+        }
+      ]
+    },
+    {
+      "artifact_path": "model_state/comps_calc.py",
+      "depends_on": [
+        "comps_AAPL_revenue_growth_20260702",
+        "comps_AAPL_gross_margin_20260702",
+        "comps_MSFT_market_cap_20260702",
+        "comps_MSFT_revenue_ttm_20260702",
+        "comps_MSFT_revenue_growth_20260702",
+        "comps_MSFT_gross_margin_20260702",
+        "comps_MSFT_operating_margin_20260702",
+        "comps_MSFT_pe_20260702",
+        "comps_MSFT_ev_ebitda_20260702",
+        "comps_GOOGL_market_cap_20260702",
+        "comps_GOOGL_revenue_ttm_20260702",
+        "comps_GOOGL_revenue_growth_20260702",
+        "comps_GOOGL_gross_margin_20260702",
+        "comps_GOOGL_operating_margin_20260702",
+        "comps_GOOGL_pe_20260702",
+        "comps_GOOGL_ev_ebitda_20260702",
+        "comps_META_market_cap_20260702",
+        "comps_META_revenue_ttm_20260702",
+        "comps_META_revenue_growth_20260702",
+        "comps_META_gross_margin_20260702",
+        "comps_META_operating_margin_20260702",
+        "comps_META_pe_20260702",
+        "comps_AMZN_market_cap_20260702",
+        "comps_AMZN_revenue_ttm_20260702",
+        "comps_AMZN_gross_margin_20260702",
+        "comps_AMZN_operating_margin_20260702",
+        "comps_AMZN_pe_20260702",
+        "comps_SAMSUNG_market_cap_20260702",
+        "comps_DELL_market_cap_20260702",
+        "comps_SONY_market_cap_20260702",
+        "comps_HPQ_market_cap_20260702",
+        "aapl_market_cap_20260701",
+        "aapl_revenue_fy25",
+        "aapl_operating_income_fy25",
+        "aapl_diluted_eps_fy25",
+        "aapl_share_price_20260701",
+        "aapl_da_fy25",
+        "aapl_diluted_shares_fy25",
+        "aapl_cash_fy25",
+        "aapl_marketable_sec_current_fy25",
+        "aapl_marketable_sec_noncurrent_fy25",
+        "aapl_total_debt_fy25_20260701",
+        "model_state/comps_screen.py"
+      ],
+      "built_by_agent": "comps-subagent",
+      "built_at": "2026-07-02T00:10:00Z",
+      "status": "current",
+      "correction_history": [
+        {
+          "timestamp": "2026-07-02T00:10:00Z",
+          "note": "Re-run after citation-verifier disputed comps_MSFT_market_cap_20260702 ($3.53T -> corrected $2.87T) and comps_GOOGL_ev_ebitda_20260702 (24.56x -> corrected 26.59x). MSFT market cap correction only affects comps_screen.json's size-band documentation (MSFT still passes the screen; final peer set unchanged). GOOGL EV/EBITDA correction changed comps_output.json's EV/EBITDA-method implied AAPL share price."
+        }
+      ]
+    },
+    {
+      "artifact_path": "model_state/comps_output.json",
+      "depends_on": [
+        "model_state/comps_calc.py",
+        "comps_AAPL_revenue_growth_20260702",
+        "comps_AAPL_gross_margin_20260702",
+        "comps_MSFT_market_cap_20260702",
+        "comps_MSFT_revenue_ttm_20260702",
+        "comps_MSFT_revenue_growth_20260702",
+        "comps_MSFT_gross_margin_20260702",
+        "comps_MSFT_operating_margin_20260702",
+        "comps_MSFT_pe_20260702",
+        "comps_MSFT_ev_ebitda_20260702",
+        "comps_GOOGL_market_cap_20260702",
+        "comps_GOOGL_revenue_ttm_20260702",
+        "comps_GOOGL_revenue_growth_20260702",
+        "comps_GOOGL_gross_margin_20260702",
+        "comps_GOOGL_operating_margin_20260702",
+        "comps_GOOGL_pe_20260702",
+        "comps_GOOGL_ev_ebitda_20260702",
+        "comps_META_market_cap_20260702",
+        "comps_META_revenue_ttm_20260702",
+        "comps_META_revenue_growth_20260702",
+        "comps_META_gross_margin_20260702",
+        "comps_META_operating_margin_20260702",
+        "comps_META_pe_20260702",
+        "comps_AMZN_market_cap_20260702",
+        "comps_AMZN_revenue_ttm_20260702",
+        "comps_AMZN_gross_margin_20260702",
+        "comps_AMZN_operating_margin_20260702",
+        "comps_AMZN_pe_20260702",
+        "comps_SAMSUNG_market_cap_20260702",
+        "comps_DELL_market_cap_20260702",
+        "comps_SONY_market_cap_20260702",
+        "comps_HPQ_market_cap_20260702",
+        "aapl_market_cap_20260701",
+        "aapl_revenue_fy25",
+        "aapl_operating_income_fy25",
+        "aapl_diluted_eps_fy25",
+        "aapl_share_price_20260701",
+        "aapl_da_fy25",
+        "aapl_diluted_shares_fy25",
+        "aapl_cash_fy25",
+        "aapl_marketable_sec_current_fy25",
+        "aapl_marketable_sec_noncurrent_fy25",
+        "aapl_total_debt_fy25_20260701",
+        "model_state/comps_screen.py"
+      ],
+      "built_by_agent": "comps-subagent",
+      "built_at": "2026-07-02T00:10:00Z",
+      "status": "current",
+      "correction_history": [
+        {
+          "timestamp": "2026-07-02T00:10:00Z",
+          "note": "Re-run after citation-verifier disputed comps_MSFT_market_cap_20260702 ($3.53T -> corrected $2.87T) and comps_GOOGL_ev_ebitda_20260702 (24.56x -> corrected 26.59x). MSFT market cap correction only affects comps_screen.json's size-band documentation (MSFT still passes the screen; final peer set unchanged). GOOGL EV/EBITDA correction changed comps_output.json's EV/EBITDA-method implied AAPL share price."
+        }
+      ]
+    },
+    {
+      "artifact_path": "model_state/comps.xlsx",
+      "depends_on": [
+        "model_state/comps_output.json",
+        "model_state/comps_screen.json"
+      ],
+      "built_by_agent": "comps-subagent",
+      "built_at": "2026-07-02T00:10:00Z",
+      "status": "current",
+      "correction_history": [
+        {
+          "timestamp": "2026-07-02T00:10:00Z",
+          "note": "Re-run after citation-verifier disputed comps_MSFT_market_cap_20260702 ($3.53T -> corrected $2.87T) and comps_GOOGL_ev_ebitda_20260702 (24.56x -> corrected 26.59x). MSFT market cap correction only affects comps_screen.json's size-band documentation (MSFT still passes the screen; final peer set unchanged). GOOGL EV/EBITDA correction changed comps_output.json's EV/EBITDA-method implied AAPL share price."
+        }
+      ]
+    }
+  ]
+}

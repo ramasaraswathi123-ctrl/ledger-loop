@@ -1,0 +1,16 @@
+{
+  "_note": "Synthetic peer universe for testing the criteria-first screen. Target company: revenue 1000, sic 7372 (software), revenue_growth 0.08, ebit_margin 0.20.",
+  "target": {"ticker": "TARG", "sic_code": "7372", "revenue": 1000.0, "revenue_growth": 0.08, "ebit_margin": 0.20},
+  "universe": [
+    {"ticker": "AAA1", "sic_code": "7372", "revenue": 900.0,  "revenue_growth": 0.09, "ebit_margin": 0.19},
+    {"ticker": "AAA2", "sic_code": "7372", "revenue": 1100.0, "revenue_growth": 0.07, "ebit_margin": 0.21},
+    {"ticker": "AAA3", "sic_code": "7372", "revenue": 600.0,  "revenue_growth": 0.10, "ebit_margin": 0.18},
+    {"ticker": "AAA4", "sic_code": "7372", "revenue": 2800.0, "revenue_growth": 0.06, "ebit_margin": 0.22},
+    {"ticker": "AAA5", "sic_code": "7372", "revenue": 300.0,  "revenue_growth": 0.15, "ebit_margin": 0.10},
+    {"ticker": "BBB1", "sic_code": "2836", "revenue": 950.0,  "revenue_growth": 0.08, "ebit_margin": 0.20},
+    {"ticker": "BBB2", "sic_code": "3674", "revenue": 1000.0, "revenue_growth": 0.08, "ebit_margin": 0.20},
+    {"ticker": "AAA6", "sic_code": "7372", "revenue": 3500.0, "revenue_growth": 0.05, "ebit_margin": 0.24},
+    {"ticker": "AAA7", "sic_code": "7372", "revenue": 250.0,  "revenue_growth": 0.20, "ebit_margin": 0.05},
+    {"ticker": "AAA8", "sic_code": "7372", "revenue": 1250.0, "revenue_growth": 0.075, "ebit_margin": 0.205}
+  ]
+}

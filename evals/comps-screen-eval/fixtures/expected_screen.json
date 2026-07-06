@@ -1,0 +1,17 @@
+{
+  "_note": "Expected default (programmatic) screen: same SIC code, revenue within 0.3x-3x of target (300-3000), growth within +/-0.05 of target (0.03-0.13), ebit_margin within +/-0.05 of target (0.15-0.25).",
+  "criteria": {
+    "sic_code": "7372",
+    "revenue_range": [300.0, 3000.0],
+    "growth_range": [0.03, 0.13],
+    "margin_range": [0.15, 0.25]
+  },
+  "default_set": ["AAA1", "AAA2", "AAA3", "AAA4", "AAA8"],
+  "excluded": {
+    "AAA5": "growth 0.15 outside +/-0.05 band",
+    "BBB1": "sic_code mismatch",
+    "BBB2": "sic_code mismatch",
+    "AAA6": "revenue 3500 exceeds 3x band (3000)",
+    "AAA7": "revenue 250 below 0.3x band (300); margin also outside band"
+  }
+}

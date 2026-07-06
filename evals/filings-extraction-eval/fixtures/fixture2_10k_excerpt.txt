@@ -1,0 +1,24 @@
+SYNTHETIC FIXTURE — NOT A REAL FILING. Modeled on typical 10-K MD&A / financial statement
+wording for harness-testing purposes only. Replace with a real EDGAR excerpt + hand-verified
+expected.json before relying on filings-agent for a real engagement (see fixtures/README.md).
+
+ITEM 8. FINANCIAL STATEMENTS
+
+CONSOLIDATED STATEMENTS OF OPERATIONS
+(in thousands, except per share data)
+
+                                            Fiscal Year Ended June 30, 2025
+Total net revenue                                          $912,400
+Net income                                                  $ 58,900
+Diluted weighted-average shares outstanding                   42,100
+Diluted earnings per share                                  $   1.40
+
+CONSOLIDATED BALANCE SHEETS
+                                            As of June 30, 2025
+Cash and cash equivalents                                   $ 121,000
+Total debt (current + long-term)                             $ 305,500
+
+NOTE 9 — REVENUE RECOGNITION
+The Company recognizes a significant portion of subscription revenue upfront upon
+contract signing rather than ratably over the service period, consistent with its
+stated policy.

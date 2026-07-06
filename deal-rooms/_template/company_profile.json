@@ -1,0 +1,15 @@
+{
+  "ticker": null,
+  "legal_name": null,
+  "sector": null,
+  "sic_code": null,
+  "fiscal_year_end": null,
+  "reporting_currency": null,
+  "identifiers": {
+    "cik": null,
+    "isin": null
+  },
+  "module_ibpe_active": false,
+  "engagement_budget_tier": "standard",
+  "created_at": null
+}

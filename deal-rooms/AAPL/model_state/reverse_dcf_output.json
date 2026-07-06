@@ -1,0 +1,73 @@
+{
+  "purpose": "Diagnostic reverse-DCF quantifying what the market's $295.07/share price implies, given the same Gate-1/Gate-2-consistent WACC, net debt, and terminal growth used in the locked-pending-approval base case. This is what-if output, NOT a new locked assumption; assumptions.json is not modified.",
+  "target_price": 295.07,
+  "target_price_source_fact_id": "aapl_share_price_20260701",
+  "held_constant": {
+    "wacc": 0.08991,
+    "wacc_source": "model_state/wacc_output.json wacc_primary",
+    "terminal_growth": 0.03,
+    "net_debt": -41742000000.0,
+    "net_debt_note": "net cash position (corrected per critic_4_net_debt_approximation remediation)",
+    "tax_rate": 0.16,
+    "da_pct_revenue": 0.028,
+    "capex_pct_revenue": 0.031,
+    "nwc_pct_of_revenue_increase": 0.01
+  },
+  "base_case_per_share_reference": 141.06,
+  "scenarios": {
+    "a_implied_revenue_growth": {
+      "description": "Uniform Y1-Y5 revenue growth rate (flat 32% operating margin held fixed) solving DCF per-share == $295.07.",
+      "held_fixed": {
+        "operating_margin": 0.32
+      },
+      "proposed_base_case_growth_y1_5": [
+        0.06,
+        0.055,
+        0.05,
+        0.045,
+        0.04
+      ],
+      "implied_uniform_growth_rate": 0.23788,
+      "implied_uniform_growth_rate_pct": 23.79,
+      "check_per_share_value": 295.07,
+      "method": "scipy.optimize.brentq root-find on dcf_per_share(g) - target = 0"
+    },
+    "b_implied_operating_margin": {
+      "description": "Flat operating margin (revenue growth held at proposed 6%->4% taper) solving DCF per-share == $295.07.",
+      "held_fixed": {
+        "revenue_growth_y1_5": [
+          0.06,
+          0.055,
+          0.05,
+          0.045,
+          0.04
+        ]
+      },
+      "proposed_base_case_margin": 0.32,
+      "implied_operating_margin": 0.6719,
+      "implied_operating_margin_pct": 67.19,
+      "check_per_share_value": 295.07,
+      "method": "scipy.optimize.brentq root-find on dcf_per_share(m) - target = 0",
+      "note": "Apple's FY2025 actual operating margin is ~31.97%; a 67.19% margin has no precedent for a hardware+services business at Apple's scale -- see interpretation."
+    },
+    "c_implied_wacc": {
+      "description": "WACC (revenue growth + operating margin held at proposed Gate-2 values) solving DCF per-share == $295.07.",
+      "held_fixed": {
+        "revenue_growth_y1_5": [
+          0.06,
+          0.055,
+          0.05,
+          0.045,
+          0.04
+        ],
+        "operating_margin": 0.32
+      },
+      "wacc_source_reference": 0.08991,
+      "implied_wacc": 0.05845,
+      "implied_wacc_pct": 5.845,
+      "check_per_share_value": 295.07,
+      "method": "scipy.optimize.brentq root-find on dcf_per_share(w) - target = 0"
+    }
+  },
+  "interpretation": "None of the three single-lever scenarios is individually plausible in isolation: (a) ~23.8% uniform 5-yr revenue growth is roughly 4.0x the proposed 6%->4% taper and well above Apple's realistic addressable-market growth; (b) the margin solve converges but to ~67% operating margin, roughly 2.1x Apple's actual FY2025 margin (~32%) with no precedent at this revenue scale; (c) ~5.84% WACC would require a cost of capital far below the risk-free-rate-consistent derived 8.991%, i.e. the market is pricing AAPL closer to investment-grade-bond risk than equity risk. Read together, this suggests the market's $295.07 is not explained by any single lever moving to an aggressive-but-plausible value \u2014 it likely reflects some blend of (i) growth and margin assumptions above this model's base case, (ii) a market-implied discount rate below CAPM-derived WACC (consistent with AAPL's perceived quality/duration premium and buyback-driven per-share compounding not fully captured by a pure unlevered-FCF DCF), and (iii) qualitative ecosystem/services-mix and capital-return value that this single-scenario DCF framework is not built to price. This is presented as a diagnostic, not a recommendation to adopt any of these three implied values as a new base case."
+}

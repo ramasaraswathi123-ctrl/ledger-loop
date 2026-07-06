@@ -1,0 +1,89 @@
+{
+  "_schema": "Reconciled football-field valuation range. Coordinator (valuation-agent) output only -- built by reading dcf_output.json, sensitivity_output.json, and comps_output.json directly; no valuation math performed in this file, only reconciliation/reading of sub-agent outputs.",
+  "ticker": "AAPL",
+  "as_of": "2026-07-02",
+  "current_market_price": 295.07,
+  "current_market_price_source_fact_id": "aapl_share_price_20260701",
+  "methods_included": ["dcf", "comps_pe", "comps_ev_ebitda"],
+  "methods_excluded": [
+    {
+      "method": "precedent_txn",
+      "reason": "No relevant precedent M&A transaction comp set exists for a single-segment mega-cap of AAPL's scale; not invoked this pass."
+    },
+    {
+      "method": "sotp",
+      "reason": "AAPL does not have meaningfully distinct reportable segments requiring sum-of-the-parts treatment (single integrated hardware+services business); not invoked this pass."
+    }
+  ],
+  "dcf": {
+    "source_file": "model_state/dcf_output.json",
+    "base_case_per_share": 141.06,
+    "base_case_inputs": {
+      "wacc": 0.08991,
+      "wacc_source": "model_state/wacc_output.json wacc_primary, Gate-1-confirmed CAPM derivation",
+      "terminal_growth": 0.03,
+      "net_debt": -41742000000.0,
+      "net_debt_note": "Net CASH position (more cash+marketable securities than total debt), corrected from prior cash-only approximation."
+    },
+    "range_reported": {
+      "low": 121.15,
+      "high": 168.95,
+      "construction": "Sensitivity grid (model_state/sensitivity_output.json) middle row: WACC flexed +/-1.0pp around the derived 8.991% center (7.99%-9.99%), terminal growth HELD at the 3.0% base case. WACC is the most contested single DCF input, so it is the one flexed to build the reported range; terminal growth is not simultaneously flexed to avoid conflating two independent uncertain inputs into one number that overstates the range's precision."
+    },
+    "full_grid_extremes": {
+      "low": 97.61,
+      "high": 270.9,
+      "note": "Full 5x5 WACC(6.99%-10.99%) x terminal-growth(2.0%-4.0%) grid corners, reported for reference/diagnostic use only. NOT used as the headline DCF range because the corners require both WACC and terminal growth to move to their joint extremes simultaneously, which is a materially lower-probability scenario than either input moving alone."
+    },
+    "diagnostic_reverse_dcf": {
+      "source_file": "model_state/reverse_dcf_output.json",
+      "finding": "No single lever (growth to ~23.8% uniform 5yr rate vs. proposed 6%->4% taper; OR operating margin to ~67.2% vs. actual ~32%; OR WACC down to ~5.85% vs. derived 8.991%) plausibly explains the $295.07 market price in isolation. Diagnostic only -- not a valuation output and not incorporated into the range above."
+    }
+  },
+  "comps": {
+    "source_file": "model_state/comps_output.json",
+    "peer_set": ["MSFT", "GOOGL"],
+    "peer_set_source": "model_state/comps_screen.json -- criteria-first 8-name screen (documented, falsifiable), not an assumed default. Composition unchanged from the prior shortcut, but selection basis changed.",
+    "pe_method": {
+      "implied_share_price_mean": 182.51,
+      "implied_share_price_median": 182.51,
+      "peer_multiple_mean": 24.46,
+      "per_peer": {"MSFT": 163.75, "GOOGL": 201.27}
+    },
+    "ev_ebitda_method": {
+      "implied_share_price_mean": 203.87,
+      "implied_share_price_median": 203.87,
+      "peer_multiple_mean": 20.84,
+      "per_peer": {"MSFT": 148.45, "GOOGL": 259.29},
+      "caveat": "GOOGL EV/EBITDA input (26.59x) is itself an averaged figure per source_registry.json (comps_GOOGL_ev_ebitda_20260702) -- two independent live re-pulls disagreed by ~4% (26.05x vs 27.13x) and citation-verifier's rule was to average rather than pick one, so this method's AAPL-implied value inherits that noise."
+    },
+    "range_reported": {
+      "low": 182.51,
+      "high": 203.87,
+      "construction": "Span across the two comps methods (P/E mean/median to EV/EBITDA mean/median), same 2-peer set. Not further blended into a single comps point estimate because the two methods disagree by ~$21/share (~11%) on identical peers -- the multiple chosen matters more than the peer chosen here, and that is a real finding, not noise to average away."
+    }
+  },
+  "reconciliation": {
+    "dcf_range": [121.15, 168.95],
+    "comps_range": [182.51, 203.87],
+    "combined_reported_range": {
+      "low": 121.15,
+      "high": 203.87,
+      "midpoints": {"dcf_midpoint": 145.05, "comps_midpoint": 193.19, "spread_vs_market_note": "Both method midpoints sit well below $295.07 current market price."}
+    },
+    "method_weighting": "NOT weighted/blended into a single point estimate or a probability-weighted average. DCF and comps are reported as two separate, non-overlapping bands (DCF ~$121-169, comps ~$183-204) that do not intersect -- a ~$14/share gap between the top of the DCF range and the bottom of the comps range. This is a genuine methodological disagreement, not noise, and per skill instructions (dependency-graph / valuation-agent coordination mandate) it is surfaced rather than silently averaged.",
+    "why_not_equal_weight_or_averaged": "Equal-weighting or averaging DCF and comps into one football-field bar would imply the two methods are measuring the same thing with independent, comparable error, which is not true here. DCF is a bottom-up, company-specific unlevered-FCF build anchored to AAPL's own FY2025 economics (32% operating margin, hardware+services revenue mix, derived 8.991% WACC) and is materially depressed by conservative held-flat-margin/tapering-growth assumptions that are PROPOSED but not yet Gate-2 locked. Comps borrow trading multiples from MSFT and GOOGL, businesses with structurally higher margins/growth (MSFT ~47% operating margin, GOOGL ~33% with faster top-line growth) than AAPL's, so comps-implied values embed a growth/margin profile AAPL does not currently exhibit -- comps here should be read as 'what would AAPL trade for if it were priced like a SaaS/ads-mix peer,' not as an independent cross-check converging on the same answer as the DCF. Neither method is presented as primary; both are reported as distinct, non-reconciled bands and the disagreement itself (along with the much larger DCF-to-market gap) is flagged for the narrative-memo/critic layers to interpret, per the instruction not to silently average methods that disagree sharply.",
+    "gap_to_market_price": {
+      "dcf_high_vs_market": "168.95 vs 295.07 (DCF high end is ~43% below current market price)",
+      "comps_high_vs_market": "203.87 vs 295.07 (comps high end is ~31% below current market price)",
+      "finding": "All valuation methods in this deal room, using Gate-1-verified facts and PROPOSED (not yet Gate-2-locked) assumptions, fall below the current $295.07 market price. This gap is not closed by adjusting methodology; see model_state/reverse_dcf_output.json for the diagnostic quantification of what it would take for a single assumption to close it, and note per that file's own framing that no single lever does so plausibly."
+    }
+  },
+  "status": "PROPOSED reconciliation of current (non-stale) DCF and comps sub-agent outputs. Both underlying assumptions.json entries (wacc, net_debt) remain PROPOSED pending Gate 2 human re-lock; this summary reflects the corrected dcf_output.json/comps_output.json figures ahead of that lock, consistent with how those files themselves are flagged.",
+  "known_downstream_staleness": [
+    "outputs/build_charts.py and outputs/charts/football_field.png are marked stale in dependency_graph.json -- they still hardcode the prior comps figure ($184.56, single P/E-only shortcut) and the prior DCF base case. This valuation_summary.json is the corrected input chart-viz-agent should consume to regenerate the chart; regeneration itself is out of scope for this pass.",
+    "model_state/master_model.xlsx is marked stale in dependency_graph.json for the same reason (pre-remediation WACC/net-debt and pre-remediation comps shortcut) -- excel-build-agent should re-run before that workbook is relied on again."
+  ],
+  "built_by_agent": "valuation-agent",
+  "built_at": "2026-07-02T00:20:00Z"
+}

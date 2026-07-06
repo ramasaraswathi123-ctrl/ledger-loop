@@ -1,0 +1,10 @@
+# Internal audit trail - not for public visibility
+deal-rooms/*/review_log.json
+deal-rooms/*/audit_log.json
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc

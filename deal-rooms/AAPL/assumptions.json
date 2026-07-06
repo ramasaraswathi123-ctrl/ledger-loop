@@ -1,0 +1,131 @@
+{
+  "_schema": "array of locked assumptions. Only written at Gate 1 (facts) or Gate 2 (analysis assumptions) with an explicit human rationale.",
+  "_fields": {
+    "assumption_id": "string, unique",
+    "name": "e.g. wacc, terminal_growth, exit_multiple, synergies",
+    "value": "number or string",
+    "locked_by": "human identifier",
+    "locked_at": "ISO timestamp",
+    "rationale": "required one-line justification",
+    "gate": "1 | 2",
+    "superseded_by": "assumption_id or null"
+  },
+  "assumptions": [
+    {
+      "assumption_id": "revenue_growth_y1_5",
+      "name": "revenue_growth (Y1-Y5)",
+      "value": [
+        0.06,
+        0.055,
+        0.05,
+        0.045,
+        0.04
+      ],
+      "locked_by": "user",
+      "locked_at": "2026-07-01T00:00:00Z",
+      "rationale": "PROPOSED, not locked: tapering from ~6% (near FY25's implied trend) to 4% by Y5, typical for a mature large-cap tech decelerating toward GDP+ growth.",
+      "gate": 2,
+      "superseded_by": null
+    },
+    {
+      "assumption_id": "operating_margin",
+      "name": "operating_margin (held flat)",
+      "value": 0.32,
+      "locked_by": "user",
+      "locked_at": "2026-07-01T00:00:00Z",
+      "rationale": "PROPOSED: matches FY2025 actual operating margin of 31.97%, held flat across the forecast.",
+      "gate": 2,
+      "superseded_by": null
+    },
+    {
+      "assumption_id": "tax_rate",
+      "name": "effective_tax_rate",
+      "value": 0.16,
+      "locked_by": "user",
+      "locked_at": "2026-07-01T00:00:00Z",
+      "rationale": "PROPOSED: matches FY2025 actual effective rate of 15.61%, rounded to 16%.",
+      "gate": 2,
+      "superseded_by": null
+    },
+    {
+      "assumption_id": "da_pct_revenue",
+      "name": "D&A as % of revenue",
+      "value": 0.028,
+      "locked_by": "user",
+      "locked_at": "2026-07-01T00:00:00Z",
+      "rationale": "PROPOSED: matches FY2025 actual (2.81%).",
+      "gate": 2,
+      "superseded_by": null
+    },
+    {
+      "assumption_id": "capex_pct_revenue",
+      "name": "capex as % of revenue",
+      "value": 0.031,
+      "locked_by": "user",
+      "locked_at": "2026-07-01T00:00:00Z",
+      "rationale": "PROPOSED: matches FY2025 actual (3.06%).",
+      "gate": 2,
+      "superseded_by": null
+    },
+    {
+      "assumption_id": "nwc_pct_of_revenue_increase",
+      "name": "change in NWC as % of revenue increase",
+      "value": 0.01,
+      "locked_by": "user",
+      "locked_at": "2026-07-01T00:00:00Z",
+      "rationale": "PROPOSED, approximate: precise historical NWC change was not pulled from filings (would require additional XBRL tags); Apple typically runs negative working capital via supplier financing, so this is a conservative placeholder, not a verified figure.",
+      "gate": 2,
+      "superseded_by": null
+    },
+    {
+      "assumption_id": "wacc",
+      "name": "WACC",
+      "value": 0.09,
+      "locked_by": "user",
+      "locked_at": "2026-07-01T00:00:00Z",
+      "rationale": "PROPOSED: approximate CAPM build (risk-free ~4.3%, beta ~1.2, equity risk premium ~5%, low leverage) - not independently derived from a live cost-of-capital pull in this run.",
+      "gate": 2,
+      "superseded_by": "wacc_v2"
+    },
+    {
+      "assumption_id": "terminal_growth",
+      "name": "terminal growth rate",
+      "value": 0.03,
+      "locked_by": "user",
+      "locked_at": "2026-07-01T00:00:00Z",
+      "rationale": "PROPOSED: roughly long-run nominal GDP + modest tech premium.",
+      "gate": 2,
+      "superseded_by": null
+    },
+    {
+      "assumption_id": "net_debt",
+      "name": "net debt (FY2025)",
+      "value": 54744000000,
+      "locked_by": "user",
+      "locked_at": "2026-07-01T00:00:00Z",
+      "rationale": "PROPOSED: total debt ($90.678B) less cash & equivalents only ($35.934B) = $54.744B. LIMITATION: does not net out Apple's large marketable-securities portfolio (not pulled in this run), so this likely overstates true net debt.",
+      "gate": 2,
+      "superseded_by": "net_debt_v2"
+    },
+    {
+      "assumption_id": "wacc_v2",
+      "name": "WACC",
+      "value": 0.08991,
+      "locked_by": "user",
+      "locked_at": "2026-07-02T00:00:00Z",
+      "rationale": "LOCKED at Gate 2 (remediation pass): CAPM-derived from cited, cross-checked market_data-agent facts in source_registry.json - risk-free rate 4.47% (10Y UST, 2 sources), beta 1.09 (5Y monthly, 2 sources), ERP 4.23% (Damodaran implied, single-sourced - flagged, no independent second source found), pre-tax cost of debt 5.63% (AAPL 2052 bond YTW, TradingView; a disputed alt read of 5.22% from cbonds/public.com was considered and rejected in favor of the higher, more directly re-verifiable reading per human Gate 1 decision), ~98%/2% equity/debt weights off market cap and total debt. Full derivation script: model_state/wacc_calc.py / wacc_output.json. Resolves review_log.json flag critic_3_wacc_not_derived pending critic-agent independent recompute.",
+      "gate": 2,
+      "superseded_by": null
+    },
+    {
+      "assumption_id": "net_debt_v2",
+      "name": "net debt (FY2025)",
+      "value": -41742000000,
+      "locked_by": "user",
+      "locked_at": "2026-07-02T00:00:00Z",
+      "rationale": "LOCKED at Gate 2 (remediation pass): total debt ($90.678B) less cash & equivalents ($35.934B) less marketable securities current ($18.763B) less marketable securities noncurrent ($77.723B) = -$41.742B, i.e. Apple is in a NET CASH position once its full liquid balance sheet is counted, not net debt. All four inputs verified against SEC EDGAR 10-K accession 0000320193-25-000079 via data.sec.gov XBRL companyconcept API. Resolves review_log.json flag critic_4_net_debt_approximation pending critic-agent independent recompute.",
+      "gate": 2,
+      "superseded_by": null
+    }
+  ]
+}

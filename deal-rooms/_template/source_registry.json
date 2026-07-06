@@ -1,0 +1,15 @@
+{
+  "_schema": "array of facts. verification_status set only by citation-verification skill, never asserted by the writing agent.",
+  "_fields": {
+    "fact_id": "string, unique",
+    "claim": "string, what is being asserted",
+    "value": "the extracted figure/quote",
+    "source_doc": "path or URL of the source",
+    "source_location": "page/section/paragraph within source_doc",
+    "retrieved_at": "ISO timestamp",
+    "retrieved_by_agent": "agent name",
+    "verification_status": "verified | unverified | disputed",
+    "verified_at": "ISO timestamp or null"
+  },
+  "facts": []
+}
